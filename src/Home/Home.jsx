@@ -9,21 +9,21 @@ function Home() {
 
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
-
   const [selectedState, setSelectedState] = useState("");
   const [selectedCity, setSelectedCity] = useState("");
-
   const [showStates, setShowStates] = useState(false);
   const [showCities, setShowCities] = useState(false);
-
   const [loadingStates, setLoadingStates] = useState(true);
   const [loadingCities, setLoadingCities] = useState(false);
   const [error, setError] = useState("");
 
+  // Fetch states
   useEffect(() => {
     fetch(`${API}/states`)
       .then((response) => {
-        if (!response.ok) throw new Error("Failed to load states");
+        if (!response.ok) {
+          throw new Error("Failed to load states");
+        }
         return response.json();
       })
       .then((data) => {
@@ -41,13 +41,14 @@ function Home() {
             .filter(Boolean)
         );
       })
-      .catch((error) => {
-        console.error(error);
+      .catch((err) => {
+        console.error(err);
         setError("Unable to load states.");
       })
       .finally(() => setLoadingStates(false));
   }, []);
 
+  // Fetch cities when state changes
   useEffect(() => {
     if (!selectedState) {
       setCities([]);
@@ -58,11 +59,12 @@ function Home() {
     setLoadingCities(true);
     setCities([]);
     setSelectedCity("");
-    setError("");
 
     fetch(`${API}/cities/${encodeURIComponent(selectedState)}`)
       .then((response) => {
-        if (!response.ok) throw new Error("Failed to load cities");
+        if (!response.ok) {
+          throw new Error("Failed to load cities");
+        }
         return response.json();
       })
       .then((data) => {
@@ -80,8 +82,8 @@ function Home() {
             .filter(Boolean)
         );
       })
-      .catch((error) => {
-        console.error(error);
+      .catch((err) => {
+        console.error(err);
         setError("Unable to load cities.");
       })
       .finally(() => setLoadingCities(false));
@@ -118,21 +120,16 @@ function Home() {
         </div>
 
         <div className="hero-image">
-          <img
-            src="/assets/chef-avatar.png"
-            alt="Restaurant chef"
-          />
+          <img src="/assets/chef-avatar.png" alt="Restaurant chef" />
         </div>
       </section>
 
-      <section
-        className="search-section"
-        id="restaurant-search"
-      >
+      <section className="search-section" id="restaurant-search">
         <h2>Find Restaurants</h2>
         <p>Select your preferred state and city.</p>
 
         <form onSubmit={handleSearch}>
+          {/* State dropdown */}
           <div id="state" className="form-group">
             <label htmlFor="stateSelect">Select State</label>
 
@@ -140,7 +137,7 @@ function Home() {
               type="button"
               id="stateSelect"
               onClick={() => {
-                setShowStates(!showStates);
+                setShowStates((previous) => !previous);
                 setShowCities(false);
               }}
             >
@@ -148,7 +145,7 @@ function Home() {
                 (loadingStates ? "Loading states..." : "Select State")}
             </button>
 
-            {showStates && (
+            {showStates && !loadingStates && (
               <ul>
                 {states.map((state) => (
                   <li
@@ -166,6 +163,7 @@ function Home() {
             )}
           </div>
 
+          {/* City dropdown */}
           <div id="city" className="form-group">
             <label htmlFor="citySelect">Select City</label>
 
@@ -174,7 +172,7 @@ function Home() {
               id="citySelect"
               disabled={!selectedState || loadingCities}
               onClick={() => {
-                setShowCities(!showCities);
+                setShowCities((previous) => !previous);
                 setShowStates(false);
               }}
             >
@@ -182,7 +180,7 @@ function Home() {
                 (loadingCities ? "Loading cities..." : "Select City")}
             </button>
 
-            {showCities && (
+            {showCities && !loadingCities && (
               <ul>
                 {cities.map((city) => (
                   <li
