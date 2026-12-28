@@ -9,46 +9,55 @@ function Home() {
 
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
+
   const [selectedState, setSelectedState] = useState("");
   const [selectedCity, setSelectedCity] = useState("");
+
   const [showStates, setShowStates] = useState(false);
   const [showCities, setShowCities] = useState(false);
+
   const [loadingStates, setLoadingStates] = useState(true);
   const [loadingCities, setLoadingCities] = useState(false);
+
   const [error, setError] = useState("");
 
-  // Fetch states
+  // Fetch all states
   useEffect(() => {
-    fetch(`${API}/states`)
-      .then((response) => {
+    const fetchStates = async () => {
+      try {
+        const response = await fetch(`${API}/states`);
+
         if (!response.ok) {
           throw new Error("Failed to load states");
         }
-        return response.json();
-      })
-      .then((data) => {
+
+        const data = await response.json();
+
         const result = Array.isArray(data)
           ? data
           : data.states || data.data || [];
 
-        setStates(
-          result
-            .map((item) =>
-              typeof item === "string"
-                ? item
-                : item.name || item.state || item.stateName
-            )
-            .filter(Boolean)
-        );
-      })
-      .catch((err) => {
-        console.error(err);
-        setError("Unable to load states.");
-      })
-      .finally(() => setLoadingStates(false));
+        const stateList = result
+          .map((item) =>
+            typeof item === "string"
+              ? item
+              : item.name || item.state || item.stateName
+          )
+          .filter(Boolean);
+
+        setStates(stateList);
+      } catch (err) {
+        console.error("States API error:", err);
+        setError("Unable to load states. Please try again.");
+      } finally {
+        setLoadingStates(false);
+      }
+    };
+
+    fetchStates();
   }, []);
 
-  // Fetch cities when state changes
+  // Fetch cities whenever selected state changes
   useEffect(() => {
     if (!selectedState) {
       setCities([]);
@@ -56,39 +65,64 @@ function Home() {
       return;
     }
 
-    setLoadingCities(true);
-    setCities([]);
-    setSelectedCity("");
+    const fetchCities = async () => {
+      try {
+        setLoadingCities(true);
+        setCities([]);
+        setSelectedCity("");
+        setError("");
 
-    fetch(`${API}/cities/${encodeURIComponent(selectedState)}`)
-      .then((response) => {
+        const response = await fetch(
+          `${API}/cities/${encodeURIComponent(selectedState)}`
+        );
+
         if (!response.ok) {
           throw new Error("Failed to load cities");
         }
-        return response.json();
-      })
-      .then((data) => {
+
+        const data = await response.json();
+
         const result = Array.isArray(data)
           ? data
           : data.cities || data.data || [];
 
-        setCities(
-          result
-            .map((item) =>
-              typeof item === "string"
-                ? item
-                : item.name || item.city || item.cityName
-            )
-            .filter(Boolean)
-        );
-      })
-      .catch((err) => {
-        console.error(err);
-        setError("Unable to load cities.");
-      })
-      .finally(() => setLoadingCities(false));
+        const cityList = result
+          .map((item) =>
+            typeof item === "string"
+              ? item
+              : item.name || item.city || item.cityName
+          )
+          .filter(Boolean);
+
+        setCities(cityList);
+      } catch (err) {
+        console.error("Cities API error:", err);
+        setError("Unable to load cities. Please try again.");
+      } finally {
+        setLoadingCities(false);
+      }
+    };
+
+    fetchCities();
   }, [selectedState]);
 
+  // Select state
+  const handleStateClick = () => {
+    setShowStates(true);
+    setShowCities(false);
+  };
+
+  // Select city
+  const handleCityClick = () => {
+    if (!selectedState || loadingCities) {
+      return;
+    }
+
+    setShowCities(true);
+    setShowStates(false);
+  };
+
+  // Search restaurants
   const handleSearch = (event) => {
     event.preventDefault();
 
@@ -96,6 +130,8 @@ function Home() {
       setError("Please select both state and city.");
       return;
     }
+
+    setError("");
 
     navigate("/search", {
       state: {
@@ -107,42 +143,59 @@ function Home() {
 
   return (
     <div className="home-page">
+
+      {/* Hero Section */}
       <section className="hero-section">
         <div className="hero-content">
           <h1>Find Your Perfect Dining Experience</h1>
+
           <p>
             Discover amazing restaurants and reserve
             your table with ease.
           </p>
+
           <a href="#restaurant-search" className="hero-button">
             Find Restaurants
           </a>
         </div>
 
         <div className="hero-image">
-          <img src="/assets/chef-avatar.png" alt="Restaurant chef" />
+          <img
+            src="/assets/chef-avatar.png"
+            alt="Restaurant chef"
+          />
         </div>
       </section>
 
-      <section className="search-section" id="restaurant-search">
+      {/* Restaurant Search Section */}
+      <section
+        className="search-section"
+        id="restaurant-search"
+      >
         <h2>Find Restaurants</h2>
+
         <p>Select your preferred state and city.</p>
 
         <form onSubmit={handleSearch}>
-          {/* State dropdown */}
-          <div id="state" className="form-group">
-            <label htmlFor="stateSelect">Select State</label>
+
+          {/* State Dropdown */}
+          <div
+            id="state"
+            className="form-group"
+            onClick={handleStateClick}
+          >
+            <label htmlFor="stateSelect">
+              Select State
+            </label>
 
             <button
               type="button"
               id="stateSelect"
-              onClick={() => {
-                setShowStates((previous) => !previous);
-                setShowCities(false);
-              }}
             >
               {selectedState ||
-                (loadingStates ? "Loading states..." : "Select State")}
+                (loadingStates
+                  ? "Loading states..."
+                  : "Select State")}
             </button>
 
             {showStates && !loadingStates && (
@@ -150,9 +203,12 @@ function Home() {
                 {states.map((state) => (
                   <li
                     key={state}
-                    onClick={() => {
+                    onClick={(event) => {
+                      event.stopPropagation();
+
                       setSelectedState(state);
                       setShowStates(false);
+                      setShowCities(false);
                       setError("");
                     }}
                   >
@@ -161,23 +217,31 @@ function Home() {
                 ))}
               </ul>
             )}
+
+            {!loadingStates && states.length === 0 && (
+              <p>No states available.</p>
+            )}
           </div>
 
-          {/* City dropdown */}
-          <div id="city" className="form-group">
-            <label htmlFor="citySelect">Select City</label>
+          {/* City Dropdown */}
+          <div
+            id="city"
+            className="form-group"
+            onClick={handleCityClick}
+          >
+            <label htmlFor="citySelect">
+              Select City
+            </label>
 
             <button
               type="button"
               id="citySelect"
               disabled={!selectedState || loadingCities}
-              onClick={() => {
-                setShowCities((previous) => !previous);
-                setShowStates(false);
-              }}
             >
               {selectedCity ||
-                (loadingCities ? "Loading cities..." : "Select City")}
+                (loadingCities
+                  ? "Loading cities..."
+                  : "Select City")}
             </button>
 
             {showCities && !loadingCities && (
@@ -185,7 +249,9 @@ function Home() {
                 {cities.map((city) => (
                   <li
                     key={city}
-                    onClick={() => {
+                    onClick={(event) => {
+                      event.stopPropagation();
+
                       setSelectedCity(city);
                       setShowCities(false);
                       setError("");
@@ -196,14 +262,29 @@ function Home() {
                 ))}
               </ul>
             )}
+
+            {selectedState &&
+              !loadingCities &&
+              cities.length === 0 && (
+                <p>No cities available.</p>
+              )}
           </div>
 
-          <button type="submit" id="searchBtn">
+          {/* Search Button */}
+          <button
+            type="submit"
+            id="searchBtn"
+          >
             Search
           </button>
+
         </form>
 
-        {error && <p className="error-message">{error}</p>}
+        {error && (
+          <p className="error-message">
+            {error}
+          </p>
+        )}
       </section>
     </div>
   );
