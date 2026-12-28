@@ -1,0 +1,70 @@
+
+.calendar-container {
+    width: 100%;
+    margin: 20px 0;
+  }
+  
+  .calendar-container h3 {
+    font-size: 16px;
+    color: #173346;
+    margin-bottom: 15px;
+  }
+  
+  .calendar-days {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  
+  .calendar-day {
+    min-height: 85px;
+    padding: 10px 5px;
+  
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  
+    border: 1px solid #dce5e9;
+    border-radius: 6px;
+  
+    background: white;
+    color: #536674;
+  
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  
+  .calendar-day strong {
+    font-size: 20px;
+    color: #173346;
+  }
+  
+  .calendar-day-name,
+  .calendar-month {
+    font-size: 11px;
+  }
+  
+  .calendar-day:hover,
+  .calendar-day.active {
+    background: #0787c8;
+    border-color: #0787c8;
+    color: white;
+  }
+  
+  .calendar-day.active strong {
+    color: white;
+  }
+  
+  @media (max-width: 500px) {
+    .calendar-days {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+  
+    .calendar-day {
+      min-height: 75px;
+    }
+  }
+  

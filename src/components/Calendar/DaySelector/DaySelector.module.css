@@ -1,0 +1,71 @@
+
+.daySelector {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 10px 2px 15px;
+    width: 100%;
+    scrollbar-width: thin;
+  }
+  
+  .dayButton,
+  .activeDay {
+    min-width: 75px;
+    min-height: 85px;
+    padding: 10px;
+  
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+  
+    border: 1px solid #dce5e9;
+    border-radius: 7px;
+  
+    background: white;
+    color: #536674;
+  
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  
+  .dayButton strong,
+  .activeDay strong {
+    font-size: 20px;
+  }
+  
+  .dayButton span,
+  .activeDay span {
+    font-size: 11px;
+  }
+  
+  .dayButton small,
+  .activeDay small {
+    font-size: 10px;
+  }
+  
+  .dayButton:hover {
+    border-color: #0787c8;
+    color: #0787c8;
+  }
+  
+  .activeDay {
+    background: #0787c8;
+    border-color: #0787c8;
+    color: white;
+  }
+  
+  .activeDay strong {
+    color: white;
+  }
+  
+  .daySelector::-webkit-scrollbar {
+    height: 5px;
+  }
+  
+  .daySelector::-webkit-scrollbar-thumb {
+    background: #0787c8;
+    border-radius: 5px;
+  }
+  
