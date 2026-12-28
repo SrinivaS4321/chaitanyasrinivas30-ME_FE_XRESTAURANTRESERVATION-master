@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+
 import RestaurantCard from "../components/RestaurantCard/RestaurantCard";
 import BookingModal from "../components/BookingModal/BookingModal";
 
@@ -20,8 +21,8 @@ function Search() {
 
   useEffect(() => {
     if (!selectedState || !selectedCity) {
-      setError("Please select a state and city first.");
       setLoading(false);
+      setError("Please select a state and city first.");
       return;
     }
 
@@ -30,11 +31,11 @@ function Search() {
         setLoading(true);
         setError("");
 
-        const response = await fetch(
-          `${API}/restaurants?state=${encodeURIComponent(
-            selectedState
-          )}&city=${encodeURIComponent(selectedCity)}`
-        );
+        const url =
+          `${API}/restaurants?state=${encodeURIComponent(selectedState)}` +
+          `&city=${encodeURIComponent(selectedCity)}`;
+
+        const response = await fetch(url);
 
         if (!response.ok) {
           throw new Error("Unable to fetch restaurants");
@@ -49,7 +50,7 @@ function Search() {
         setRestaurants(result);
       } catch (err) {
         console.error("Restaurant API Error:", err);
-        setError("Unable to load restaurants. Please try again.");
+        setError("Unable to load restaurants.");
       } finally {
         setLoading(false);
       }
@@ -71,7 +72,6 @@ function Search() {
 
   return (
     <div className="search-page">
-
       <div className="search-header">
         <h1>
           {loading
@@ -84,12 +84,7 @@ function Search() {
         </p>
       </div>
 
-      {loading && (
-        <div className="loading-container">
-          <div className="loader"></div>
-          <p>Loading restaurants. Please wait...</p>
-        </div>
-      )}
+      {loading && <p>Loading restaurants. Please wait...</p>}
 
       {error && (
         <div className="error-container">
@@ -112,15 +107,13 @@ function Search() {
 
       {!loading && !error && restaurants.length > 0 && (
         <div className="restaurant-list">
-
           {restaurants.map((restaurant, index) => (
             <RestaurantCard
-              key={index}
+              key={restaurant.id || restaurant._id || index}
               restaurant={restaurant}
               onBook={() => setSelectedRestaurant(restaurant)}
             />
           ))}
-
         </div>
       )}
 
@@ -130,7 +123,6 @@ function Search() {
           onClose={() => setSelectedRestaurant(null)}
         />
       )}
-
     </div>
   );
 }

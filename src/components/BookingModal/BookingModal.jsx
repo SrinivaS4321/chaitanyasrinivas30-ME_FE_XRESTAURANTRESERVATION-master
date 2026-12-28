@@ -15,38 +15,38 @@ function BookingModal({ restaurant, onClose }) {
   };
 
   const today = new Date();
-
   const maxDate = new Date();
   maxDate.setDate(maxDate.getDate() + 7);
 
   const [bookingDate, setBookingDate] = useState(
     getDateString(today)
   );
-
   const [selectedTime, setSelectedTime] = useState("");
   const [error, setError] = useState("");
 
   const timeSlots = {
-    Morning: [
-      "09:00 AM",
-      "10:00 AM",
-      "11:00 AM"
-    ],
+    Morning: ["09:00 AM", "10:00 AM", "11:00 AM"],
     Afternoon: [
       "12:00 PM",
       "01:00 PM",
       "02:00 PM",
       "03:00 PM",
-      "04:00 PM"
+      "04:00 PM",
     ],
     Evening: [
       "05:00 PM",
       "06:00 PM",
       "07:00 PM",
       "08:00 PM",
-      "09:00 PM"
-    ]
+      "09:00 PM",
+    ],
   };
+
+  const restaurantName =
+    restaurant.restaurantName ||
+    restaurant.restaurant_name ||
+    restaurant.name ||
+    "Restaurant";
 
   const handleBooking = () => {
     if (!bookingDate || !selectedTime) {
@@ -54,38 +54,26 @@ function BookingModal({ restaurant, onClose }) {
       return;
     }
 
-    const selectedDate = new Date(
-      `${bookingDate}T00:00:00`
-    );
+    const selectedDate = new Date(`${bookingDate}T00:00:00`);
+    const firstDate = new Date(`${getDateString(today)}T00:00:00`);
+    const lastDate = new Date(`${getDateString(maxDate)}T00:00:00`);
 
-    const firstDate = new Date(
-      `${getDateString(today)}T00:00:00`
-    );
-
-    const lastDate = new Date(
-      `${getDateString(maxDate)}T00:00:00`
-    );
-
-    if (
-      selectedDate < firstDate ||
-      selectedDate > lastDate
-    ) {
+    if (selectedDate < firstDate || selectedDate > lastDate) {
       setError("Select a date within 7 days.");
       return;
     }
 
     const booking = {
       id: Date.now(),
-      restaurantName:
-        restaurant.restaurantName ||
-        restaurant.name ||
-        "Restaurant",
+      restaurantName,
+      rating: restaurant.rating ?? restaurant.overallRating ?? "",
       address: restaurant.address || "",
       city: restaurant.city || "",
       state: restaurant.state || "",
-      rating: restaurant.rating ?? "",
       date: bookingDate,
-      time: selectedTime
+      time: selectedTime,
+      bookingDate: selectedDate.toISOString(),
+      bookingTime: selectedTime,
     };
 
     let bookings = [];
@@ -102,32 +90,25 @@ function BookingModal({ restaurant, onClose }) {
 
     bookings.push(booking);
 
-    localStorage.setItem(
-      "bookings",
-      JSON.stringify(bookings)
-    );
+    localStorage.setItem("bookings", JSON.stringify(bookings));
 
     onClose();
-
     navigate("/my-bookings");
   };
 
   const selectedDay =
     bookingDate === getDateString(today)
       ? "Today"
-      : new Date(
-          `${bookingDate}T00:00:00`
-        ).toLocaleDateString("en-US", {
-          weekday: "long"
-        });
+      : new Date(`${bookingDate}T00:00:00`).toLocaleDateString(
+          "en-US",
+          { weekday: "long" }
+        );
 
   return (
     <div
       className="booking-overlay"
       onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose();
-        }
+        if (event.target === event.currentTarget) onClose();
       }}
     >
       <div
@@ -136,8 +117,8 @@ function BookingModal({ restaurant, onClose }) {
         aria-modal="true"
         aria-labelledby="booking-heading"
       >
-
         <button
+          type="button"
           className="close-btn"
           onClick={onClose}
           aria-label="Close booking modal"
@@ -145,25 +126,15 @@ function BookingModal({ restaurant, onClose }) {
           ×
         </button>
 
-        <h2 id="booking-heading">
-          Book Your Reservation
-        </h2>
+        <h2 id="booking-heading">Book Your Reservation</h2>
 
         <div className="booking-restaurant">
-          <h3>
-            {restaurant.restaurantName ||
-              restaurant.name}
-          </h3>
-
+          <h3>{restaurantName}</h3>
           <p>{restaurant.address}</p>
         </div>
 
-        {/* Date Selection */}
-
         <div className="booking-date-section">
-
           <h3>Select Reservation Date</h3>
-
           <p>Choose a date within the next 7 days.</p>
 
           <input
@@ -177,71 +148,48 @@ function BookingModal({ restaurant, onClose }) {
               setError("");
             }}
           />
-
         </div>
-
-        {/* Time Selection */}
 
         <div className="booking-time-section">
-
           <h3>Select Available Time</h3>
-
           <p>{selectedDay}</p>
 
-          {Object.entries(timeSlots).map(
-            ([period, slots]) => (
+          {Object.entries(timeSlots).map(([period, slots]) => (
+            <div className="time-period" key={period}>
+              <p>{period}</p>
 
-              <div
-                className="time-period"
-                key={period}
-              >
-
-                <p>{period}</p>
-
-                <div className="time-slot-container">
-
-                  {slots.map((slot) => (
-
-                    <button
-                      type="button"
-                      key={slot}
-                      className={
-                        selectedTime === slot
-                          ? "time-slot selected"
-                          : "time-slot"
-                      }
-                      onClick={() => {
-                        setSelectedTime(slot);
-                        setError("");
-                      }}
-                    >
-                      {slot}
-                    </button>
-
-                  ))}
-
-                </div>
-
+              <div className="time-slot-container">
+                {slots.map((slot) => (
+                  <button
+                    type="button"
+                    key={slot}
+                    className={
+                      selectedTime === slot
+                        ? "time-slot selected"
+                        : "time-slot"
+                    }
+                    onClick={() => {
+                      setSelectedTime(slot);
+                      setError("");
+                    }}
+                  >
+                    {slot}
+                  </button>
+                ))}
               </div>
-
-            )
-          )}
-
+            </div>
+          ))}
         </div>
 
-        {error && (
-          <p className="booking-error">
-            {error}
-          </p>
-        )}
+        {error && <p className="booking-error">{error}</p>}
 
         <button
+          type="button"
           className="confirm-booking-btn"
           onClick={handleBooking}
         >
           Confirm Booking
         </button>
-
       </div>
     </div>
   );

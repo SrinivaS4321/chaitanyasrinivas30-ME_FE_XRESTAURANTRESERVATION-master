@@ -5,6 +5,7 @@ import "./RestaurantCard.css";
 function RestaurantCard({ restaurant, onBook }) {
   const name =
     restaurant.restaurantName ||
+    restaurant.restaurant_name ||
     restaurant.name ||
     "Restaurant";
 
@@ -15,39 +16,32 @@ function RestaurantCard({ restaurant, onBook }) {
 
   return (
     <div className="restaurant-card">
-
       <div className="restaurant-card-image">
-        <img
-  src={restaurant.image || "/assets/restaurant.png"}
-  alt={name}
-  onError={(e) => {
-    e.currentTarget.style.display = "none";
-  }}
-/>
+        {restaurant.image && (
+          <img src={restaurant.image} alt={name} />
+        )}
       </div>
 
       <div className="restaurant-card-content">
-
         <h3>{name}</h3>
 
         <p>
           <strong>Address:</strong>{" "}
-          {restaurant.address}
+          {restaurant.address || "Not available"}
         </p>
 
         <p>
           <strong>City:</strong>{" "}
-          {restaurant.city}
+          {restaurant.city || "Not available"}
         </p>
 
         <p>
           <strong>State:</strong>{" "}
-          {restaurant.state}
+          {restaurant.state || "Not available"}
         </p>
 
         <p>
-          <strong>Overall Rating:</strong>{" "}
-          ⭐ {rating}
+          <strong>Overall Rating:</strong> ⭐ {rating}
         </p>
 
         <button
@@ -56,9 +50,7 @@ function RestaurantCard({ restaurant, onBook }) {
         >
           Book FREE Reservation
         </button>
-
       </div>
-
     </div>
   );
 }
